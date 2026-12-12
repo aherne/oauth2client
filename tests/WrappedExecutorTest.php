@@ -1,4 +1,5 @@
 <?php
+
 namespace Test\Lucinda\OAuth2;
 
 use Lucinda\OAuth2\WrappedExecutor;
@@ -16,21 +17,27 @@ class WrappedExecutorTest
     {
         $executor = new WrappedExecutor(new JsonResponseWrapper());
         $executor->setHttpMethod(Method::GET);
-        return (new Strings(Reflection::get($executor, "httpMethod")->value))->assertEquals("GET");
+        return (new Strings(
+            Reflection::get($executor, "httpMethod")->value
+        ))->assertEquals("GET");
     }
 
     public function setUserAgent()
     {
         $executor = new WrappedExecutor(new JsonResponseWrapper());
         $executor->setUserAgent("OAuth2 Test Agent");
-        return (new Strings(Reflection::get($executor, "userAgent")))->assertEquals("OAuth2 Test Agent");
+        return (new Strings(
+            Reflection::get($executor, "userAgent")
+        ))->assertEquals("OAuth2 Test Agent");
     }
 
     public function addHeader()
     {
         $executor = new WrappedExecutor(new JsonResponseWrapper());
         $executor->addHeader("X-Test", "value");
-        return (new Arrays(Reflection::get($executor, "headers")))->assertEquals(["X-Test" => "value"]);
+        return (new Arrays(
+            Reflection::get($executor, "headers")
+        ))->assertEquals(["X-Test" => "value"]);
     }
 
     public function execute()
@@ -41,8 +48,12 @@ class WrappedExecutorTest
         $executor->execute(Fixtures::url("wrapped-executor.json"), []);
 
         return [
-            (new Objects(Reflection::get($executor, "responseWrapper")))->assertInstanceOf(JsonResponseWrapper::class),
-            (new Arrays($responseWrapper->getResponse()))->assertEquals(["status" => "ok", "user" => "tester"])
+            (new Objects(
+                Reflection::get($executor, "responseWrapper")
+            ))->assertInstanceOf(JsonResponseWrapper::class),
+            (new Arrays(
+                $responseWrapper->getResponse()
+            ))->assertEquals(["status" => "ok", "user" => "tester"])
         ];
     }
 }

@@ -7,13 +7,20 @@ namespace Lucinda\OAuth2\AuthorizationCode;
  */
 final class Response
 {
+    /**
+     * Authorization code returned by the provider for the token exchange
+     */
     protected string $code;
+    /**
+     * Browser-bound correlation value for the authorization attempt
+     */
     protected string $state;
 
     /**
      * Populates response based on parameter keys defined in RFC6749
      *
-     * @param array<string,string> $parameters Authorization code response parameters received
+     * @param array<string, string> $parameters Authorization code response
+     * parameters received
      */
     public function __construct(array $parameters)
     {
@@ -26,7 +33,8 @@ final class Response
     /**
      * Gets authorization code.
      *
-     * @return string
+     * @return string Authorization code returned by the provider for the token
+     * exchange
      */
     public function getCode(): string
     {
@@ -34,9 +42,11 @@ final class Response
     }
 
     /**
-     * Gets opaque value used by the client to maintain state between the request and callback
+     * Gets opaque value used by the client to maintain state between the
+     * request and callback
      *
-     * @return string
+     * @return string Browser-bound correlation value for the authorization
+     * attempt
      */
     public function getState(): string
     {

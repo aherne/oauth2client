@@ -1,240 +1,154 @@
-# OAuth2 Client API
+# Lucinda OAuth2 Client
 
-Lightweight OAuth2 login integration for PHP applications.
+Lucinda OAuth2 Client implements the authorization-code and refresh-token
+exchanges for Facebook, GitHub, Google, LinkedIn and Microsoft. Provider
+responses are normalized into shared access-token and user-information objects.
 
-This package is now intentionally focused on authentication entry points rather than generic OAuth2 resource access. In practice, you configure one or more vendor drivers in XML, build a `Lucinda\OAuth2\Wrapper`, then use the resolved `Lucinda\OAuth2\Driver` to:
+Its goals are to:
 
-- generate the authorization URL
-- exchange the authorization code for an access token
-- optionally refresh the access token
-- normalize vendor user data into a shared `Lucinda\OAuth2\UserInfo` object
+- keep provider endpoint details behind a common driver contract;
+- configure client registrations separately from application login policy;
+- return provider data for the host to map to a local account.
+
+## Basic input and output
+
+![Client registration and an authorization code enter the provider driver;
+token and profile requests return normalized
+values.](docs/diagrams/readme-flow.svg)
+
+The application owns the browser flow, state validation, session and local
+account policy. A `Driver` builds an authorization URL, exchanges codes,
+refreshes tokens and fetches normalized profile data. The driver does not
+authenticate a local application account or send a redirect.
 
 ## Installation
 
-```console
+```sh
 composer require lucinda/oauth2-client
 ```
 
-Requirements:
+Requires PHP 8.1 or newer, SimpleXML and `lucinda/requester`, which uses cURL.
+Provider definitions are shipped in [endpoints.json](endpoints.json).
 
-- PHP 8.1+
-- `ext-SimpleXML`
-- `lucinda/requester`
+## Configuration
 
-## Supported Drivers
-
-The current package ships with these drivers:
-
-- `Facebook`
-- `GitHub`
-- `Google`
-- `LinkedIn`
-- `Microsoft`
-
-Provider endpoints and default scopes are defined internally in [endpoints.json](endpoints.json), so XML only needs client-side registration details.
-
-## XML Configuration
-
-The runtime entry point is [src/Wrapper.php](src/Wrapper.php). It parses the `<oauth2>` section, instantiates drivers, and indexes them by `callback`.
-
-Each `<driver>` tag must include:
-
-- `name`: one of the supported drivers above
-- `client_id`: OAuth client/application id issued by the vendor
-- `client_secret`: OAuth client/application secret issued by the vendor
-- `callback`: relative callback/login route used to resolve the driver later
-
-GitHub requires one extra attribute:
-
-- `application_name`: mandatory for `GitHub`
-
-Example:
+`Wrapper` takes a complete XML document with a direct `oauth2/driver` hierarchy.
+Environment selection belongs to the caller.
 
 ```xml
-<xml>
-  <oauth2>
-    <driver
-      name="Facebook"
-      client_id="YOUR_FACEBOOK_CLIENT_ID"
-      client_secret="YOUR_FACEBOOK_CLIENT_SECRET"
-      callback="login/facebook"
-    />
-    <driver
-      name="Google"
-      client_id="YOUR_GOOGLE_CLIENT_ID"
-      client_secret="YOUR_GOOGLE_CLIENT_SECRET"
-      callback="login/google"
-    />
-    <driver
-      name="GitHub"
-      client_id="YOUR_GITHUB_CLIENT_ID"
-      client_secret="YOUR_GITHUB_CLIENT_SECRET"
-      application_name="Your Application Name"
-      callback="login/github"
-    />
-  </oauth2>
-</xml>
+<application>
+    <oauth2>
+        <driver
+            name="GitHub"
+            client_id="REPLACE_WITH_CLIENT_ID"
+            client_secret="REPLACE_WITH_CLIENT_SECRET"
+            application_name="My application"
+            callback="login/github"
+        />
+    </oauth2>
+</application>
 ```
 
-Notes:
+Every driver requires `name`, `client_id`, `client_secret` and `callback`.
+GitHub additionally requires `application_name`. Names are case-sensitive:
+`Facebook`, `GitHub`, `Google`, `LinkedIn` and `Microsoft`.
 
-- `callback` must be unique per driver because `Wrapper` stores drivers by callback path.
-- The XML consumed by `Wrapper` must contain `<oauth2>` directly. The current parser does not look up environment-specific child nodes.
-
-## Entry Points
-
-These are the only concepts most applications need to care about.
-
-### `Lucinda\OAuth2\Wrapper`
-
-Builds all configured drivers and exposes them by callback:
+Callbacks are lookup keys and must be unique. Keep secrets in private deployment
+configuration; the parser does not expand environment placeholders. The client
+registration at the provider must agree with the redirect URI produced for the
+application.
 
 ```php
+<?php
+
+require __DIR__ . '/vendor/autoload.php';
+
 use Lucinda\OAuth2\Wrapper;
 
-$wrapper = new Wrapper(simplexml_load_file("configuration.xml"));
-$driver = $wrapper->getDriver("login/google");
+$xml = new SimpleXMLElement(file_get_contents(__DIR__ . '/oauth2.xml'));
+$wrapper = new Wrapper($xml);
+$driver = $wrapper->getDriver('login/github');
 ```
 
-You can also retrieve all configured drivers:
+An unknown callback returns `null`. Calling `getDriver()` without a callback
+returns the configured callback-to-driver map.
 
-```php
-$drivers = $wrapper->getDriver();
-```
+## Authorization flow
 
-### `Lucinda\OAuth2\Driver`
-
-Each concrete vendor driver extends the shared [src/Driver.php](src/Driver.php) API and exposes the same login-oriented methods:
-
-- `getAuthorizationCodeEndpoint(string $state = ""): string`
-- `getAccessToken(string $authorizationCode): Lucinda\OAuth2\AccessToken\Response`
-- `refreshAccessToken(string $refreshToken): Lucinda\OAuth2\AccessToken\Response`
-- `getUserInfo(string $accessToken): Lucinda\OAuth2\UserInfo`
-
-## Login Flow
-
-### 1. Resolve driver by callback route
-
-```php
-use Lucinda\OAuth2\Wrapper;
-
-$requestedPage = ltrim(parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH) ?? "", "/");
-$wrapper = new Wrapper(simplexml_load_file("configuration.xml"));
-$driver = $wrapper->getDriver($requestedPage);
-```
-
-If no driver matches the requested callback, `getDriver()` returns `null`.
-
-### 2. Redirect user to provider
-
-```php
-if (empty($_GET["code"])) {
-    $authorizationUrl = $driver->getAuthorizationCodeEndpoint();
-    header("Location: ".$authorizationUrl);
-    exit;
-}
-```
-
-If you need CSRF/state handling:
+Before constructing the authorization URL, the host generates unpredictable
+state and persists it with a short deadline and a binding to the initiating
+browser. In this example, `$state` has already been generated and stored by that
+host integration:
 
 ```php
 $authorizationUrl = $driver->getAuthorizationCodeEndpoint($state);
 ```
 
-### 3. Exchange code for token
+The host sends the redirect. At the callback it handles provider errors, then
+validates and consumes the returned state against the browser-bound record
+before exchanging the code. Passing the provider's raw state back to the driver
+does not perform that validation.
+
+After successful callback validation, `$authorizationCode` is the accepted code
+from that request:
 
 ```php
-$tokenResponse = $driver->getAccessToken($_GET["code"]);
+$token = $driver->getAccessToken($authorizationCode);
+$user = $driver->getUserInfo($token->getAccessToken());
 
-$accessToken = $tokenResponse->getAccessToken();
-$refreshToken = $tokenResponse->getRefreshToken();
-$expiresAt = $tokenResponse->getExpiresIn();
+$providerId = $user->getId();
+$name = $user->getName();
+$email = $user->getEmail();
 ```
 
-`AccessToken\Response` exposes:
+The application decides whether the provider identity matches an existing
+account and whether registration or approval is allowed. A provider email alone
+is not a local authorization policy.
 
-- `getAccessToken()`
-- `getTokenType()`
-- `getExpiresIn()`
-- `getRefreshToken()`
-- `getScope()`
+The framework security integration supplies its own OAuth2 service and
+single-use state-store contracts. See [lucinda/security](../security/README.md)
+for the combined login workflow.
 
-### 4. Refresh token when needed
+## Driver contract and results
 
-```php
-if ($tokenResponse->getRefreshToken() && $tokenResponse->getExpiresIn() <= time()) {
-    $tokenResponse = $driver->refreshAccessToken($tokenResponse->getRefreshToken());
-}
-```
+| Method | Return value |
+| --- | --- |
+| `getAuthorizationCodeEndpoint($state = '')` | Provider authorization URL |
+| `getAccessToken($authorizationCode)` | `AccessToken\Response` |
+| `refreshAccessToken($refreshToken)` | `AccessToken\Response` |
+| `getUserInfo($accessToken)` | `UserInfo` |
 
-### 5. Load normalized user data
+`UserInfo` exposes `getId(): string|int`, `getName(): string` and `getEmail():
+string`. Profile normalization depends on the provider response.
 
-```php
-$userInfo = $driver->getUserInfo($tokenResponse->getAccessToken());
+`AccessToken\Response` exposes the access token, token type, expiration, refresh
+token and scope. Despite its name, `getExpiresIn()` returns the absolute Unix
+expiration timestamp calculated when `expires_in` is present. The expiration,
+refresh-token and scope fields are initialized only when the provider supplies
+them; do not assume every response has those fields. A refresh exchange returns
+a new response object.
 
-$id = $userInfo->getId();
-$name = $userInfo->getName();
-$email = $userInfo->getEmail();
-```
+## Exceptions
 
-`getUserInfo()` is the key post-login convenience API in the new design: vendor-specific user endpoints are queried internally, then mapped to the shared `Lucinda\OAuth2\UserInfo` value object.
+| Exception namespace | Meaning |
+| --- | --- |
+| `Lucinda\OAuth2\Exceptions\Client\Exception` | Invalid client or driver configuration |
+| `Lucinda\OAuth2\Exceptions\Server\Exception` | Provider rejected an exchange or returned invalid data |
 
-## Error Handling
+Transport errors retain the requester's named exception types. Keep token
+values, authorization codes and client secrets out of public diagnostics.
 
-Configuration and request validation errors surface as:
+## Development
 
-- `Lucinda\OAuth2\Client\Exception`
-
-OAuth server-side failures surface as:
-
-- `Lucinda\OAuth2\Server\Exception`
-
-Examples of configuration failures enforced by the current code:
-
-- missing `<driver>` tags
-- missing `name`, `client_id`, `client_secret`, or `callback`
-- missing `application_name` for GitHub
-- configured driver class not implemented
-- configured driver not present in `endpoints.json`
-
-## Practical Example
-
-```php
-use Lucinda\OAuth2\Wrapper;
-
-$requestedPage = ltrim(parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH) ?? "", "/");
-$wrapper = new Wrapper(simplexml_load_file("configuration.xml"));
-$driver = $wrapper->getDriver($requestedPage);
-
-if (!$driver) {
-    http_response_code(404);
-    exit("OAuth2 driver not found");
-}
-
-if (empty($_GET["code"])) {
-    header("Location: ".$driver->getAuthorizationCodeEndpoint());
-    exit;
-}
-
-$tokenResponse = $driver->getAccessToken($_GET["code"]);
-$userInfo = $driver->getUserInfo($tokenResponse->getAccessToken());
-
-echo $userInfo->getName();
-```
-
-## Tests
-
-The project uses `lucinda/unit-testing`.
-
-Useful files:
-
-- [test.php](test.php): test runner
-- [unit-tests.xml](unit-tests.xml): test suite configuration
-- [tests](tests): unit tests for `src/`
-- [tests_drivers](tests_drivers): unit tests for vendor drivers
-
-Run the suite with:
-
-```console
+```sh
+composer install
 php test.php
 ```
+
+Tests mirror `src/` in `tests/`. Documented endpoint mocks and utilities use
+`Test\Lucinda\OAuth2\Support` in `tests_support/`. Static provider payloads and
+XML configuration live in `tests_config/`.
+
+## License
+
+MIT.

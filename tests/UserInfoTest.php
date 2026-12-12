@@ -1,4 +1,5 @@
 <?php
+
 namespace Test\Lucinda\OAuth2;
 
 use Lucinda\OAuth2\UserInfo;
@@ -9,7 +10,9 @@ class UserInfoTest
     public function getId()
     {
         $userInfo = new UserInfo("user-1", "Jane Doe", "jane@example.com");
-        return (new Strings((string) $userInfo->getId()))->assertEquals("user-1");
+        return (new Strings(
+            (string) $userInfo->getId()
+        ))->assertEquals("user-1");
     }
 
     public function getName()
@@ -21,6 +24,8 @@ class UserInfoTest
     public function getEmail()
     {
         $userInfo = new UserInfo("user-1", "Jane Doe", "jane@example.com");
-        return (new Strings($userInfo->getEmail()))->assertEquals("jane@example.com");
+        return (new Strings(
+            $userInfo->getEmail()
+        ))->assertEquals("jane@example.com");
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 namespace Test\Lucinda\OAuth2\Server;
 
 use Lucinda\OAuth2\Server\Information;
@@ -10,31 +11,41 @@ class InformationTest
     public function getAuthorizationUrl()
     {
         $information = new Information($this->getInfo());
-        return (new Strings($information->getAuthorizationUrl()))->assertEquals("https://example.com/authorize");
+        return (new Strings(
+            $information->getAuthorizationUrl()
+        ))->assertEquals("https://example.com/authorize");
     }
 
     public function getAccessTokenUrl()
     {
         $information = new Information($this->getInfo());
-        return (new Strings($information->getAccessTokenUrl()))->assertEquals("https://example.com/token");
+        return (new Strings(
+            $information->getAccessTokenUrl()
+        ))->assertEquals("https://example.com/token");
     }
 
     public function getScopes()
     {
         $information = new Information($this->getInfo());
-        return (new Arrays($information->getScopes()))->assertEquals(["openid", "email"]);
+        return (new Arrays(
+            $information->getScopes()
+        ))->assertEquals(["openid", "email"]);
     }
 
     public function getResourceURL()
     {
         $information = new Information($this->getInfo());
-        return (new Strings($information->getResourceURL()))->assertEquals("https://example.com/userinfo");
+        return (new Strings(
+            $information->getResourceURL()
+        ))->assertEquals("https://example.com/userinfo");
     }
 
     public function getResourceFields()
     {
         $information = new Information($this->getInfo());
-        return (new Arrays($information->getResourceFields()))->assertEquals(["id", "name", "email"]);
+        return (new Arrays(
+            $information->getResourceFields()
+        ))->assertEquals(["id", "name", "email"]);
     }
 
     private function getInfo(): array

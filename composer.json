@@ -2,7 +2,11 @@
     "name": "lucinda/oauth2-client",
     "type": "library",
     "description": "API abstracting communication with OAuth2 providers (eg: facebook) for PHP applications based on IETF standards",
-    "keywords": ["oauth2","client","providers"],
+    "keywords": [
+        "oauth2",
+        "client",
+        "providers"
+    ],
     "homepage": "http://www.lucinda-framework.com/oauth2-client",
     "license": "MIT",
     "require": {
@@ -11,15 +15,16 @@
         "lucinda/requester": "^3.0"
     },
     "require-dev": {
-    	"lucinda/unit-testing": "^2.0"
+        "lucinda/unit-testing": "^2.0"
     },
     "autoload": {
-    	"psr-4": {
-        	"Lucinda\\OAuth2\\Vendor\\": "drivers/",
-        	"Lucinda\\OAuth2\\": "src/",
-                "Test\\Lucinda\\OAuth2\\Vendor\\": "tests_drivers/",
-                "Test\\Lucinda\\OAuth2\\": "tests/"
-    	}
+        "psr-4": {
+            "Lucinda\\OAuth2\\Vendor\\": "drivers/",
+            "Lucinda\\OAuth2\\": "src/",
+            "Test\\Lucinda\\OAuth2\\Vendor\\": "tests/Vendor/",
+            "Test\\Lucinda\\OAuth2\\": "tests/",
+            "Test\\Lucinda\\OAuth2\\Support\\": "tests_support/"
+        }
     },
     "authors": [
         {

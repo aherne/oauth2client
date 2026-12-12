@@ -2,15 +2,20 @@
 
 namespace Lucinda\OAuth2\Configuration;
 
-use Lucinda\OAuth2\Client\Exception as ClientException;
+use Lucinda\OAuth2\Exceptions\Client\Exception as ClientException;
 
 /**
  * Detects oauth2 information based on contents of <oauth2> XML tag
  */
 final class Parser
 {
+    /**
+     * XML element containing the settings consumed by this component
+     */
     private \SimpleXMLElement $xml;
     /**
+     * Configured OAuth2 clients indexed by provider name
+     *
      * @var TagInfo[]
      */
     private array $drivers = [];
@@ -18,7 +23,8 @@ final class Parser
     /**
      * Kick-starts detection process.
      *
-     * @param  \SimpleXMLElement $xml
+     * @param \SimpleXMLElement $xml XML element containing the settings
+     * consumed by this component
      * @throws ClientException If XML is improperly configured.
      */
     public function __construct(\SimpleXMLElement $xml)
@@ -48,7 +54,7 @@ final class Parser
     /**
      * Gets oauth2 drivers detected
      *
-     * @return TagInfo[]
+     * @return TagInfo[] Configured OAuth2 clients indexed by provider name
      */
     public function getDrivers(): array
     {

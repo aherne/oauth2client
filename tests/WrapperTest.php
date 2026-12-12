@@ -1,4 +1,5 @@
 <?php
+
 namespace Test\Lucinda\OAuth2;
 
 use Lucinda\OAuth2\Wrapper;
@@ -14,7 +15,9 @@ class WrapperTest
         $wrapper = new Wrapper(Fixtures::xml());
         return [
             (new Arrays($wrapper->getDriver()))->assertSize(5),
-            (new Objects($wrapper->getDriver("login/facebook")))->assertInstanceOf(FacebookDriver::class)
+            (new Objects(
+                $wrapper->getDriver("login/facebook")
+            ))->assertInstanceOf(FacebookDriver::class)
         ];
     }
 }

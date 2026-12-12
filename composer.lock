@@ -1,0 +1,124 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "b3aeaeaf5e8d23b5575c7bf373bdfad8",
+    "packages": [
+        {
+            "name": "lucinda/requester",
+            "version": "v3.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/aherne/requester.git",
+                "reference": "c872fbdfd076f7e6bd7611a8547277cc658fa2dc"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/aherne/requester/zipball/c872fbdfd076f7e6bd7611a8547277cc658fa2dc",
+                "reference": "c872fbdfd076f7e6bd7611a8547277cc658fa2dc",
+                "shasum": ""
+            },
+            "require": {
+                "ext-curl": "*",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "lucinda/unit-testing": "^2.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Lucinda\\URL\\": "src/",
+                    "Test\\Lucinda\\URL\\": "tests/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Lucian Popescu",
+                    "email": "lucian.gabriel.popescu@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Light weight complete object oriented cURL wrapper for HTTP/HTTPS requests",
+            "keywords": [
+                "curl",
+                "http",
+                "https",
+                "wrapper"
+            ],
+            "support": {
+                "issues": "https://github.com/aherne/requester/issues",
+                "source": "https://github.com/aherne/requester/tree/v3.0.2"
+            },
+            "time": "2026-12-07T15:31:20+00:00"
+        }
+    ],
+    "packages-dev": [
+        {
+            "name": "lucinda/unit-testing",
+            "version": "v2.0.8",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/aherne/unit-testing.git",
+                "reference": "3f6b5642c6834e2846a2ced1fbcbbed19ede413b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/aherne/unit-testing/zipball/3f6b5642c6834e2846a2ced1fbcbbed19ede413b",
+                "reference": "3f6b5642c6834e2846a2ced1fbcbbed19ede413b",
+                "shasum": ""
+            },
+            "require": {
+                "ext-curl": "*",
+                "ext-pdo": "*",
+                "ext-simplexml": "*",
+                "ext-tokenizer": "*",
+                "php": "^8.1"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Lucinda\\UnitTest\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Lucian Popescu",
+                    "email": "lucian.gabriel.popescu@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Lightweight PHP8.1 library for unit testing with zero dependencies",
+            "homepage": "https://github.com/aherne/unit-testing",
+            "keywords": [
+                "unit testing"
+            ],
+            "support": {
+                "issues": "https://github.com/aherne/unit-testing/issues",
+                "source": "https://github.com/aherne/unit-testing/tree/v2.0.8"
+            },
+            "time": "2026-12-07T15:23:10+00:00"
+        }
+    ],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "php": "^8.1",
+        "ext-simplexml": "*"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.9.0"
+}

@@ -2,29 +2,42 @@
 
 namespace Lucinda\OAuth2;
 
-use Lucinda\OAuth2\Client\Exception as ClientException;
-use Lucinda\OAuth2\Server\Exception as ServerException;
+use Lucinda\OAuth2\Exceptions\Client\Exception as ClientException;
+use Lucinda\OAuth2\Exceptions\Server\Exception as ServerException;
 use Lucinda\URL\Request as UrlRequest;
-use Lucinda\URL\FileNotFoundException;
+use Lucinda\URL\Exceptions\FileNotFoundException;
 use Lucinda\URL\Request\Method;
 
 /**
- * Implements an executor on top of cURL implementing OAuth2 request execution rules in accordance to RFC6749.
+ * Implements an executor on top of cURL implementing OAuth2 request execution
+ * rules in accordance to RFC6749.
  */
 final class WrappedExecutor implements RequestExecutor
 {
+    /**
+     * Provider adapter used to decode response fields
+     */
     protected ResponseWrapper $responseWrapper;
+    /**
+     * HTTP verb used for the outgoing provider request
+     */
     protected Method $httpMethod;
     /**
+     * Header values indexed by name
+     *
      * @var array<string,string>
      */
     protected array $headers = [];
+    /**
+     * User-agent identifier reported by the client
+     */
     protected string $userAgent = "";
 
     /**
      * Saves object received to be used in issuing requests to OAuth2 vendor
      *
-     * @param ResponseWrapper $responseWrapper
+     * @param ResponseWrapper $responseWrapper Provider adapter used to decode
+     * response fields
      */
     public function __construct(ResponseWrapper $responseWrapper)
     {
@@ -34,7 +47,8 @@ final class WrappedExecutor implements RequestExecutor
     /**
      * Sets request http method
      *
-     * @param Method $httpMethod
+     * @param Method $httpMethod HTTP verb used for the outgoing provider
+     * request
      */
     public function setHttpMethod(Method $httpMethod = Method::POST): void
     {
@@ -44,7 +58,7 @@ final class WrappedExecutor implements RequestExecutor
     /**
      * Sets request user agent
      *
-     * @param string $userAgent
+     * @param string $userAgent User-agent identifier reported by the client
      */
     public function setUserAgent(string $userAgent): void
     {
@@ -54,8 +68,8 @@ final class WrappedExecutor implements RequestExecutor
     /**
      * Adds header to request
      *
-     * @param string $name
-     * @param string $value
+     * @param string $name Display name supplied by the remote account profile
+     * @param string $value Value associated with the selected entry
      */
     public function addHeader(string $name, string $value): void
     {
@@ -65,35 +79,43 @@ final class WrappedExecutor implements RequestExecutor
     /**
      * Executes request
      *
-     * @param  string              $url        OAuth2 server endpoint url.
-     * @param  array<string,mixed> $parameters Associative array of parameters to send.
-     * @throws ClientException
-     * @throws ServerException
-     * @throws FileNotFoundException
+     * @param string $url OAuth2 server endpoint url.
+     * @param array<string, mixed> $parameters Associative array of parameters
+     * to send.
+     * @throws ClientException If execute cannot complete with the supplied
+     * dependencies
+     * @throws ServerException If execute cannot complete with the supplied
+     * dependencies
+     * @throws FileNotFoundException If the selected file is missing or cannot
+     * be read
      */
     public function execute(string $url, array $parameters): void
     {
         try {
             $request = new UrlRequest();
             $request->setMethod($this->httpMethod);
-            if ($this->httpMethod==Method::POST) {
+            if ($this->httpMethod == Method::POST) {
                 $request->setParameters($parameters);
                 $request->setURL($url);
             } else {
-                $request->setURL($url.($parameters ? "?".http_build_query($parameters) : ""));
+                $request->setURL(
+                    $url . ($parameters ? "?" . http_build_query(
+                        $parameters
+                    ) : "")
+                );
             }
             $headers = $request->setHeaders();
             if ($this->userAgent) {
                 $headers->setUserAgent($this->userAgent);
             }
-            foreach ($this->headers as $name=>$value) {
+            foreach ($this->headers as $name => $value) {
                 $headers->addCustomHeader($name, $value);
             }
             $response = $request->execute();
             $this->responseWrapper->wrap($response->getBody());
-        } catch (\Lucinda\URL\Request\Exception $e) {
+        } catch (\Lucinda\URL\Exceptions\Request\Exception $e) {
             throw new ClientException($e->getMessage());
-        } catch (\Lucinda\URL\Response\Exception $e) {
+        } catch (\Lucinda\URL\Exceptions\Response\Exception $e) {
             throw new ServerException($e->getMessage(), $e->getCode());
         }
     }

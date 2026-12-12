@@ -2,17 +2,33 @@
 
 namespace Lucinda\OAuth2\Configuration;
 
-use Lucinda\OAuth2\Client\Exception as ClientException;
+use Lucinda\OAuth2\Exceptions\Client\Exception as ClientException;
 
 /**
- * Encapsulates information about oauth2 provider detected from a &lt;driver&gt; tag
+ * Encapsulates information about oauth2 provider detected from a &lt;driver&gt;
+ * tag
  */
 final class TagInfo
 {
+    /**
+     * Configured database driver identifier
+     */
     private string $driverName;
+    /**
+     * OAuth2 client identifier registered with the provider
+     */
     private string $clientId;
+    /**
+     * OAuth2 client secret registered with the provider
+     */
     private string $clientSecret;
+    /**
+     * Application callback URL registered with the OAuth2 provider
+     */
     private string $callbackUrl;
+    /**
+     * Application identifier included in provider or system-log requests
+     */
     private ?string $applicationName = null;
 
     /**
@@ -27,13 +43,22 @@ final class TagInfo
         $this->clientId = (string) $element["client_id"];
         $this->clientSecret = (string) $element["client_secret"];
         $this->callbackUrl = (string) $element["callback"];
-        if (!$this->driverName || !$this->clientId || !$this->clientSecret || !$this->callbackUrl) {
-            throw new ClientException("Attributes are mandatory for 'driver' @ 'oauth2' tag: name, client_id, client_secret, callback");
+        if (
+            !$this->driverName || !$this->clientId || !$this->clientSecret
+                || !$this->callbackUrl
+        ) {
+            throw new ClientException(
+                "Attributes are mandatory for 'driver' @ 'oauth2' " .
+                    "tag: name, client_id, client_secret, callback"
+            );
         }
         if ($this->driverName == "GitHub") {
             $this->applicationName = (string) $element["application_name"];
             if (!$this->applicationName) {
-                throw new ClientException("Attribute 'application_name' is mandatory for GitHub 'driver' @ 'oauth2' tag!");
+                throw new ClientException(
+                    "Attribute 'application_name' is mandatory for " .
+                        "GitHub 'driver' @ 'oauth2' tag!"
+                );
             }
         }
     }
@@ -41,7 +66,7 @@ final class TagInfo
     /**
      * Gets name of vendor
      *
-     * @return string
+     * @return string Configured database driver identifier
      */
     public function getDriverName(): string
     {
@@ -51,7 +76,7 @@ final class TagInfo
     /**
      * Gets client id to send to vendor in order to obtain an authorization code
      *
-     * @return string
+     * @return string OAuth2 client identifier registered with the provider
      */
     public function getClientId(): string
     {
@@ -59,9 +84,10 @@ final class TagInfo
     }
 
     /**
-     * Gets client secret to use in converting authorization code to access token
+     * Gets client secret to use in converting authorization code to access
+     * token
      *
-     * @return string
+     * @return string OAuth2 client secret registered with the provider
      */
     public function getClientSecret(): string
     {
@@ -71,7 +97,8 @@ final class TagInfo
     /**
      * Gets relative url vendor will use to send authorization code
      *
-     * @return string
+     * @return string Application callback URL registered with the OAuth2
+     * provider
      */
     public function getCallbackUrl()
     {
@@ -81,7 +108,8 @@ final class TagInfo
     /**
      * Gets application name (requirement when GitHub is used)
      *
-     * @return string|NULL
+     * @return string | NULL Application identifier included in provider or
+     * system-log requests
      */
     public function getApplicationName(): ?string
     {

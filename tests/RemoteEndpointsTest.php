@@ -1,4 +1,5 @@
 <?php
+
 namespace Test\Lucinda\OAuth2;
 
 use Lucinda\OAuth2\RemoteEndpoints;
@@ -20,6 +21,8 @@ class RemoteEndpointsTest
     public function get()
     {
         $endpoints = new RemoteEndpoints();
-        return (new Objects($endpoints->get("GitHub")))->assertInstanceOf(Information::class);
+        return (new Objects(
+            $endpoints->get("GitHub")
+        ))->assertInstanceOf(Information::class);
     }
 }
