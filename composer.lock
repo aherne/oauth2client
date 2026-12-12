@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b3aeaeaf5e8d23b5575c7bf373bdfad8",
+    "content-hash": "61ae80eb76e130cd99893a64cdc9bbc3",
     "packages": [
         {
             "name": "lucinda/requester",
-            "version": "v3.0.2",
+            "version": "v3.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/aherne/requester.git",
-                "reference": "c872fbdfd076f7e6bd7611a8547277cc658fa2dc"
+                "reference": "321c593d017fba56d0cd9884251e7f8d5dc5170d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/aherne/requester/zipball/c872fbdfd076f7e6bd7611a8547277cc658fa2dc",
-                "reference": "c872fbdfd076f7e6bd7611a8547277cc658fa2dc",
+                "url": "https://api.github.com/repos/aherne/requester/zipball/321c593d017fba56d0cd9884251e7f8d5dc5170d",
+                "reference": "321c593d017fba56d0cd9884251e7f8d5dc5170d",
                 "shasum": ""
             },
             "require": {
@@ -31,7 +31,8 @@
             "autoload": {
                 "psr-4": {
                     "Lucinda\\URL\\": "src/",
-                    "Test\\Lucinda\\URL\\": "tests/"
+                    "Test\\Lucinda\\URL\\": "tests/",
+                    "Test\\Lucinda\\URL\\Support\\": "tests_support/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -54,24 +55,24 @@
             ],
             "support": {
                 "issues": "https://github.com/aherne/requester/issues",
-                "source": "https://github.com/aherne/requester/tree/v3.0.2"
+                "source": "https://github.com/aherne/requester/tree/v3.0.3"
             },
-            "time": "2026-12-07T15:31:20+00:00"
+            "time": "2026-12-12T10:23:08+00:00"
         }
     ],
     "packages-dev": [
         {
             "name": "lucinda/unit-testing",
-            "version": "v2.0.8",
+            "version": "v3.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/aherne/unit-testing.git",
-                "reference": "3f6b5642c6834e2846a2ced1fbcbbed19ede413b"
+                "reference": "094589e5a082fb4bd7bb37b03a181ff0f18a9895"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/aherne/unit-testing/zipball/3f6b5642c6834e2846a2ced1fbcbbed19ede413b",
-                "reference": "3f6b5642c6834e2846a2ced1fbcbbed19ede413b",
+                "url": "https://api.github.com/repos/aherne/unit-testing/zipball/094589e5a082fb4bd7bb37b03a181ff0f18a9895",
+                "reference": "094589e5a082fb4bd7bb37b03a181ff0f18a9895",
                 "shasum": ""
             },
             "require": {
@@ -84,7 +85,8 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Lucinda\\UnitTest\\": "src/"
+                    "Lucinda\\UnitTest\\": "src/",
+                    "Test\\Lucinda\\UnitTest\\Support\\": "tests_support/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -105,9 +107,9 @@
             ],
             "support": {
                 "issues": "https://github.com/aherne/unit-testing/issues",
-                "source": "https://github.com/aherne/unit-testing/tree/v2.0.8"
+                "source": "https://github.com/aherne/unit-testing/tree/v3.0.1"
             },
-            "time": "2026-12-07T15:23:10+00:00"
+            "time": "2026-12-12T10:59:23+00:00"
         }
     ],
     "aliases": [],
